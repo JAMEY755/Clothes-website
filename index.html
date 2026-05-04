@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vête — Modern Fashion in Kampala</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F1F0;
+  --accent: #C3A6A0;
+  --primary: #A15C38;
+  --primary-dark: #8e5031;
+  --dark: #262220;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--dark); margin: 0; overflow-x: hidden; }
+.font-display { font-family: 'Cormorant Garamond', serif; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* PAGE TRANSITIONS */
+.page { display: none; animation: fadeIn 0.4s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* GLASS */
+.glass { background: rgba(247,241,240,0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+/* HERO SLIDER */
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; }
+.slide.active { opacity: 1; }
+
+/* PRODUCT CARD */
+.product-card { transition: transform 0.3s ease; }
+.product-card:hover { transform: translateY(-4px); }
+.product-card .quick-view-btn { transform: translateY(8px); opacity: 0; transition: all 0.3s ease; }
+.product-card:hover .quick-view-btn { transform: translateY(0); opacity: 1; }
+.product-card img { transition: transform 0.6s ease; }
+.product-card:hover img { transform: scale(1.08); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(38,34,32,0.7); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box { background: var(--bg); border-radius: 2rem; max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; transform: scale(0.95); transition: transform 0.3s ease; }
+.modal-overlay.open .modal-box { transform: scale(1); }
+
+/* CART SIDEBAR */
+.cart-sidebar { position: fixed; top: 0; right: 0; width: min(420px, 100vw); height: 100vh; background: var(--bg); z-index: 999; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: -8px 0 40px rgba(38,34,32,0.15); overflow-y: auto; }
+.cart-sidebar.open { transform: translateX(0); }
+
+/* NAV */
+.nav-link { position: relative; }
+.nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--primary); transition: width 0.3s ease; }
+.nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--dark); color: white; padding: 1rem 1.5rem; border-radius: 1rem; z-index: 9999; transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); font-size: 0.875rem; font-weight: 600; display: flex; align-items: center; gap: 0.75rem; }
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* FILTER BADGE */
+.filter-btn { transition: all 0.2s; }
+.filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* QUANTITY BTN */
+.qty-btn { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(161,92,56,0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; font-weight: 700; }
+.qty-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* WHATSAPP FLOAT */
+.wa-float { position: fixed; bottom: 7rem; right: 1.5rem; z-index: 100; }
+
+/* CHECKOUT STEPS */
+.step-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; }
+
+/* STAR RATING */
+.stars { color: #E4A83A; letter-spacing: 2px; }
+
+/* RANGE SLIDER */
+input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; border-radius: 2px; background: #ddd; outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); cursor: pointer; }
+
+/* BADGE ANIMATIONS */
+@keyframes bounce { 0%,100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+.badge-bounce { animation: bounce 0.3s ease; }
+
+/* SKELETON */
+@keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
+.skeleton { background: linear-gradient(90deg, #e8ddd9 25%, #f5efed 50%, #e8ddd9 75%); background-size: 1000px 100%; animation: shimmer 1.5s infinite; border-radius: 0.75rem; }
+
+/* MOBILE NAV */
+.mobile-menu { position: fixed; inset: 0; background: var(--dark); z-index: 998; transform: translateX(-100%); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); overflow-y: auto; }
+.mobile-menu.open { transform: translateX(0); }
+
+/* HERO TEXT ANIMATION */
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+.hero-text-1 { animation: slideUp 0.8s ease 0.2s both; }
+.hero-text-2 { animation: slideUp 0.8s ease 0.4s both; }
+.hero-text-3 { animation: slideUp 0.8s ease 0.6s both; }
+.hero-text-4 { animation: slideUp 0.8s ease 0.8s both; }
+
+/* TRENDING BADGE */
+.trending-badge { background: linear-gradient(135deg, #A15C38, #C3A6A0); }
+
+/* SIZE SELECTOR */
+.size-btn { border: 1.5px solid rgba(38,34,32,0.2); border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.size-btn:hover, .size-btn.selected { background: var(--dark); color: white; border-color: var(--dark); }
+.size-btn.unavailable { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+
+/* COLOR SWATCH */
+.color-swatch { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+.color-swatch.selected { border-color: var(--dark); transform: scale(1.1); }
+
+/* SCROLL REVEAL */
+.reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+</style>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: '#A15C38', 'primary-dark': '#8e5031',
+          accent: '#C3A6A0', bg: '#F7F1F0', dark: '#262220'
+        },
+        fontFamily: { display: ['Cormorant Garamond','serif'], sans: ['Outfit','sans-serif'] }
+      }
+    }
+  }
+</script>
+</head>
+<body class="antialiased">
+
+<!-- ============================
+     TOP BANNER
+============================ -->
+<div class="bg-dark text-white py-2 px-4 text-center text-[10px] md:text-xs font-bold tracking-[0.18em] uppercase">
+  🇺🇬 Free Delivery in Kampala on orders above 200,000 UGX &nbsp;·&nbsp; Pay with MTN or Airtel Money
+</div>
+
+<!-- ============================
+     NAVIGATION
+============================ -->
+<nav id="main-nav" class="sticky top-0 w-full z-50 glass border-b border-black/5 transition-all duration-300" style="height:72px;">
+  <div class="max-w-7xl mx-auto h-full flex items-center justify-between px-4 md:px-8">
+    <!-- Left: Hamburger + Logo + Nav Links -->
+    <div class="flex items-center gap-6">
+      <button onclick="toggleMobileMenu()" class="lg:hidden p-2 text-primary">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button onclick="navigate('home')" class="flex items-center">
+        <span class="text-2xl font-black tracking-tighter uppercase italic text-primary font-display">Vête</span>
+      </button>
+      <div class="hidden lg:flex items-center gap-5">
+        <button onclick="navigate('home')" class="nav-link active text-[11px] font-bold uppercase tracking-widest text-primary transition-colors" id="nav-home">Home</button>
+        <button onclick="filterCategory('women')" class="nav-link text-[11px] font-bold uppercase tracking-widest hover:text-primary transition-colors">Women</button>
+        <button onclick="filterCategory('men')" class="nav-link text-[11px] font-bold uppercase tracking-widest hover:text-primary transition-colors">Men</button>
+        <button onclick="filterCategory('children')" class="nav-link text-[11px] font-bold uppercase tracking-widest hover:text-primary transition-colors">Children</button>
+        <button onclick="filterCategory('wedding')" class="nav-link text-[11px] font-bold uppercase tracking-widest hover:text-primary transition-colors">Wedding</button>
+        <button onclick="filterCategory('sports')" class="nav-link text-[11px] font-bold uppercase tracking-widest hover:text-primary transition-colors">Sports</button>
+        <button onclick="filterCategory('sweaters')" class="nav-link text-[11px] font-bold uppercase tracking-widest hover:text-primary transition-colors">Sweaters</button>
+      </div>
+    </div>
+    <!-- Right: Search + Cart -->
+    <div class="flex items-center gap-2">
+      <div id="search-bar" class="hidden md:flex items-center bg-black/5 rounded-full px-4 gap-2 h-10">
+        <svg class="w-4 h-4 text-dark/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="search-input" type="text" placeholder="Search styles..." oninput="handleSearch(this.value)" class="bg-transparent text-sm outline-none w-40 placeholder-dark/40" />
+      </div>
+      <button onclick="navigate('wishlist')" class="p-2 hover:bg-black/5 rounded-full transition-colors relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        <span id="wishlist-badge" class="absolute top-1 right-1 w-4 h-4 bg-accent text-white text-[9px] font-bold rounded-full hidden items-center justify-center">0</span>
+      </button>
+      <button onclick="openCart()" class="p-2 hover:bg-black/5 rounded-full transition-colors relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <span id="cart-badge" class="absolute top-1 right-1 w-4 h-4 bg-primary text-white text-[9px] font-bold rounded-full hidden items-center justify-center">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================
+     MOBILE MENU
+============================ -->
+<div class="mobile-menu" id="mobile-menu">
+  <div class="flex items-center justify-between p-6 border-b border-white/10">
+    <span class="text-2xl font-black italic text-white font-display">Vête</span>
+    <button onclick="toggleMobileMenu()" class="text-white p-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+  </div>
+  <div class="p-6 space-y-2">
+    <button onclick="navigate('home');toggleMobileMenu()" class="block w-full text-left py-4 border-b border-white/5 text-white font-bold uppercase tracking-widest text-sm">Home</button>
+    <button onclick="filterCategory('women');toggleMobileMenu()" class="block w-full text-left py-4 border-b border-white/5 text-white/70 font-bold uppercase tracking-widest text-sm">Women</button>
+    <button onclick="filterCategory('men');toggleMobileMenu()" class="block w-full text-left py-4 border-b border-white/5 text-white/70 font-bold uppercase tracking-widest text-sm">Men</button>
+    <button onclick="filterCategory('children');toggleMobileMenu()" class="block w-full text-left py-4 border-b border-white/5 text-white/70 font-bold uppercase tracking-widest text-sm">Children</button>
+    <button onclick="filterCategory('wedding');toggleMobileMenu()" class="block w-full text-left py-4 border-b border-white/5 text-white/70 font-bold uppercase tracking-widest text-sm">Wedding</button>
+    <button onclick="filterCategory('sports');toggleMobileMenu()" class="block w-full text-left py-4 border-b border-white/5 text-white/70 font-bold uppercase tracking-widest text-sm">Sports</button>
+    <button onclick="filterCategory('sweaters');toggleMobileMenu()" class="block w-full text-left py-4 border-b border-white/5 text-white/70 font-bold uppercase tracking-widest text-sm">Sweaters</button>
+    <button onclick="filterCategory('occasions');toggleMobileMenu()" class="block w-full text-left py-4 text-white/70 font-bold uppercase tracking-widest text-sm">Occasions</button>
+  </div>
+  <div class="p-6 mt-4">
+    <a href="https://wa.me/256700000000" class="flex items-center justify-center gap-3 bg-[#25D366] text-white py-4 rounded-2xl font-bold text-sm">
+      <svg class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Chat on WhatsApp
+    </a>
+  </div>
+</div>
+
+<!-- ============================
+     HOME PAGE
+============================ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO SLIDER -->
+  <section class="relative overflow-hidden bg-dark" style="min-height: 82vh;">
+    <div id="hero-slider" class="absolute inset-0">
+      <div class="slide active">
+        <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover opacity-50" alt="Slide 1" loading="eager">
+        <div class="absolute inset-0" style="background: linear-gradient(to right, rgba(38,34,32,0.92) 0%, rgba(38,34,32,0.5) 55%, transparent 100%)"></div>
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover opacity-50" alt="Slide 2" loading="lazy">
+        <div class="absolute inset-0" style="background: linear-gradient(to right, rgba(38,34,32,0.92) 0%, rgba(38,34,32,0.5) 55%, transparent 100%)"></div>
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover opacity-50" alt="Slide 3" loading="lazy">
+        <div class="absolute inset-0" style="background: linear-gradient(to right, rgba(38,34,32,0.92) 0%, rgba(38,34,32,0.5) 55%, transparent 100%)"></div>
+      </div>
+    </div>
+
+    <!-- Slide Dots -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+      <button onclick="goToSlide(0)" class="slide-dot w-2 h-2 rounded-full bg-white transition-all" id="dot-0"></button>
+      <button onclick="goToSlide(1)" class="slide-dot w-2 h-2 rounded-full bg-white/40 transition-all" id="dot-1"></button>
+      <button onclick="goToSlide(2)" class="slide-dot w-2 h-2 rounded-full bg-white/40 transition-all" id="dot-2"></button>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-8 z-10 flex items-center" style="min-height: 82vh;">
+      <div class="lg:max-w-xl">
+        <p class="hero-text-1 text-accent text-xs tracking-[0.35em] uppercase mb-5 font-bold">New Season — Kampala 2025</p>
+        <h1 class="hero-text-2 font-display text-6xl sm:text-7xl lg:text-8xl font-bold text-white leading-[1.0]">
+          Dress<br>
+          <em class="not-italic" style="color: var(--accent);">Boldly.</em><br>
+          <span class="text-white">Live</span> <em class="not-italic" style="color: var(--primary);">Fully.</em>
+        </h1>
+        <p class="hero-text-3 mt-6 text-white/55 text-base max-w-sm leading-relaxed">
+          Curated fashion for Kampala's most stylish. Everyday wear to wedding-ready looks — all in UGX.
+        </p>
+        <div class="hero-text-4 mt-8 flex flex-wrap gap-3">
+          <button onclick="navigate('shop')" class="flex items-center gap-2 text-white px-8 py-4 rounded-full font-bold text-sm shadow-xl transition-all transform hover:-translate-y-1" style="background: var(--primary); box-shadow: 0 16px 40px rgba(161,92,56,0.35);">
+            Shop Now <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </button>
+          <a href="https://wa.me/256700000000" target="_blank" class="flex items-center gap-2 border border-white/25 text-white px-8 py-4 rounded-full font-bold text-sm hover:bg-white/10 transition-all backdrop-blur-sm">
+            <svg class="w-5 h-5 fill-[#25D366]" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            Order via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="py-16 max-w-7xl mx-auto px-4 sm:px-8">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <p class="text-xs font-black uppercase tracking-[0.2em] mb-2" style="color: var(--accent);">Explore</p>
+        <h2 class="font-display text-4xl font-bold" style="color: var(--dark);">Shop by Category</h2>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <button onclick="filterCategory('women')" class="group relative rounded-3xl overflow-hidden aspect-square reveal">
+        <img src="https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=400&q=75" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Women" loading="lazy">
+        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent"></div>
+        <span class="absolute bottom-4 left-0 right-0 text-center text-white font-bold uppercase tracking-widest text-xs">Women</span>
+      </button>
+      <button onclick="filterCategory('men')" class="group relative rounded-3xl overflow-hidden aspect-square reveal">
+        <img src="https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=400&q=75" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Men" loading="lazy">
+        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent"></div>
+        <span class="absolute bottom-4 left-0 right-0 text-center text-white font-bold uppercase tracking-widest text-xs">Men</span>
+      </button>
+      <button onclick="filterCategory('children')" class="group relative rounded-3xl overflow-hidden aspect-square reveal">
+        <img src="https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=400&q=75" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Children" loading="lazy">
+        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent"></div>
+        <span class="absolute bottom-4 left-0 right-0 text-center text-white font-bold uppercase tracking-widest text-xs">Children</span>
+      </button>
+      <button onclick="filterCategory('wedding')" class="group relative rounded-3xl overflow-hidden aspect-square reveal">
+        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=400&q=75" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Wedding" loading="lazy">
+        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent"></div>
+        <span class="absolute bottom-4 left-0 right-0 text-center text-white font-bold uppercase tracking-widest text-xs">Wedding</span>
+      </button>
+      <button onclick="filterCategory('sports')" class="group relative rounded-3xl overflow-hidden aspect-square reveal">
+        <img src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=400&q=75" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Sports" loading="lazy">
+        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent"></div>
+        <span class="absolute bottom-4 left-0 right-0 text-center text-white font-bold uppercase tracking-widest text-xs">Sports</span>
+      </button>
+      <button onclick="filterCategory('sweaters')" class="group relative rounded-3xl overflow-hidden aspect-square reveal">
+        <img src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=400&q=75" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Sweaters" loading="lazy">
+        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent"></div>
+        <span class="absolute bottom-4 left-0 right-0 text-center text-white font-bold uppercase tracking-widest text-xs">Sweaters</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- NEW ARRIVALS -->
+  <section class="py-8 max-w-7xl mx-auto px-4 sm:px-8">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <p class="text-xs font-black uppercase tracking-[0.2em] mb-2" style="color: var(--primary);">Just dropped</p>
+        <h2 class="font-display text-4xl font-bold">New Arrivals</h2>
+      </div>
+      <button onclick="navigate('shop')" class="text-xs font-black uppercase tracking-widest border-b-2 pb-1 transition-colors hover:text-primary" style="border-color: var(--primary); color: var(--primary);">View All →</button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6" id="new-arrivals-grid"></div>
+  </section>
+
+  <!-- TRENDING BANNER -->
+  <section class="my-16 mx-4 sm:mx-8 lg:mx-16 rounded-[2.5rem] overflow-hidden relative" style="min-height: 380px;">
+    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=80" class="absolute inset-0 w-full h-full object-cover" alt="Trending" loading="lazy">
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(161,92,56,0.9) 0%, rgba(38,34,32,0.7) 100%)"></div>
+    <div class="relative p-10 md:p-16 flex flex-col justify-center h-full" style="min-height: 380px;">
+      <p class="text-white/70 text-xs uppercase tracking-[0.3em] font-bold mb-3">Hot right now</p>
+      <h2 class="font-display text-5xl md:text-6xl font-bold text-white mb-4">Trending in<br>Kampala</h2>
+      <p class="text-white/60 max-w-sm text-sm leading-relaxed mb-8">From Kololo to Nakasero — these are the pieces everyone is wearing this season.</p>
+      <button onclick="filterCategory('trending')" class="self-start bg-white text-dark px-8 py-4 rounded-full font-bold text-sm transition-all hover:bg-bg">Shop Trending →</button>
+    </div>
+  </section>
+
+  <!-- TRENDING PRODUCTS -->
+  <section class="py-8 max-w-7xl mx-auto px-4 sm:px-8">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <p class="text-xs font-black uppercase tracking-[0.2em] mb-2" style="color: var(--accent);">Everyone's wearing</p>
+        <h2 class="font-display text-4xl font-bold">Trending Now</h2>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6" id="trending-grid"></div>
+  </section>
+
+  <!-- WHY VÊTE -->
+  <section class="py-20 mt-10" style="background: rgba(195,166,160,0.1);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 text-center">
+      <p class="text-xs font-black uppercase tracking-[0.2em] mb-3" style="color: var(--primary);">Our promise</p>
+      <h2 class="font-display text-4xl font-bold mb-14">The Vête Experience</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white rounded-[2rem] p-8 text-center shadow-sm reveal">
+          <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center mb-5" style="background: rgba(161,92,56,0.1);">
+            <svg class="w-8 h-8" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" stroke-width="1.5"/></svg>
+          </div>
+          <h4 class="font-bold mb-2">Mobile Money</h4>
+          <p class="text-sm text-dark/50 leading-relaxed">Pay instantly with MTN or Airtel Money — no bank needed.</p>
+        </div>
+        <div class="bg-white rounded-[2rem] p-8 text-center shadow-sm reveal">
+          <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center mb-5" style="background: rgba(161,92,56,0.1);">
+            <svg class="w-8 h-8" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" stroke-width="1.5"/></svg>
+          </div>
+          <h4 class="font-bold mb-2">Same-Day Delivery</h4>
+          <p class="text-sm text-dark/50 leading-relaxed">Order before 12pm and receive your package in Kampala today.</p>
+        </div>
+        <div class="bg-white rounded-[2rem] p-8 text-center shadow-sm reveal">
+          <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center mb-5" style="background: rgba(161,92,56,0.1);">
+            <svg class="w-8 h-8 fill-[#25D366]" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          </div>
+          <h4 class="font-bold mb-2">Shop via WhatsApp</h4>
+          <p class="text-sm text-dark/50 leading-relaxed">Chat with our stylists for size advice & personalized picks.</p>
+        </div>
+        <div class="bg-white rounded-[2rem] p-8 text-center shadow-sm reveal">
+          <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center mb-5" style="background: rgba(161,92,56,0.1);">
+            <svg class="w-8 h-8" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-width="1.5"/></svg>
+          </div>
+          <h4 class="font-bold mb-2">Authentic Gear</h4>
+          <p class="text-sm text-dark/50 leading-relaxed">Premium fabrics and genuine designs. Always original, never fake.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="py-20 max-w-7xl mx-auto px-4 sm:px-8">
+    <div class="rounded-[2.5rem] p-10 md:p-16 text-center" style="background: var(--dark);">
+      <p class="text-xs font-black uppercase tracking-[0.25em] mb-3" style="color: var(--accent);">Stay in the loop</p>
+      <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4">First to know. First to slay.</h2>
+      <p class="text-white/50 mb-8 text-sm">Get exclusive drops, sale alerts & style tips delivered straight to you.</p>
+      <div class="flex max-w-md mx-auto gap-3">
+        <input type="email" placeholder="your@email.com" class="flex-1 bg-white/10 text-white placeholder-white/30 rounded-full px-6 py-4 outline-none border border-white/10 focus:border-accent text-sm">
+        <button class="px-8 py-4 rounded-full font-bold text-sm text-white transition-all" style="background: var(--primary);">Subscribe</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end home page -->
+
+<!-- ============================
+     SHOP / CATEGORY PAGE
+============================ -->
+<div class="page" id="page-shop">
+  <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+    <!-- Header -->
+    <div class="flex items-center gap-3 mb-2 text-xs text-dark/40 font-medium">
+      <button onclick="navigate('home')" class="hover:text-primary transition-colors">Home</button>
+      <span>/</span>
+      <span id="shop-breadcrumb" class="text-dark font-bold">All Products</span>
+    </div>
+    <div class="flex items-end justify-between mb-8 mt-4">
+      <div>
+        <h1 class="font-display text-4xl font-bold" id="shop-title">All Products</h1>
+        <p class="text-sm text-dark/40 mt-1" id="shop-count">Loading...</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <select id="sort-select" onchange="sortProducts(this.value)" class="text-xs font-bold border border-black/10 rounded-full px-4 py-2.5 bg-white outline-none cursor-pointer">
+          <option value="default">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="newest">Newest First</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex gap-8">
+      <!-- SIDEBAR FILTERS -->
+      <aside class="hidden lg:block w-56 shrink-0">
+        <div class="sticky top-24 space-y-8">
+          <div>
+            <h4 class="font-bold text-xs uppercase tracking-widest mb-4">Categories</h4>
+            <div class="space-y-2">
+              <button onclick="filterCategory('all')" class="filter-btn block w-full text-left text-sm py-2 px-3 rounded-xl font-medium hover:text-primary transition-colors active" id="filter-all">All</button>
+              <button onclick="filterCategory('women')" class="filter-btn block w-full text-left text-sm py-2 px-3 rounded-xl font-medium hover:text-primary transition-colors" id="filter-women">Women</button>
+              <button onclick="filterCategory('men')" class="filter-btn block w-full text-left text-sm py-2 px-3 rounded-xl font-medium hover:text-primary transition-colors" id="filter-men">Men</button>
+              <button onclick="filterCategory('children')" class="filter-btn block w-full text-left text-sm py-2 px-3 rounded-xl font-medium hover:text-primary transition-colors" id="filter-children">Children</button>
+              <button onclick="filterCategory('wedding')" class="filter-btn block w-full text-left text-sm py-2 px-3 rounded-xl font-medium hover:text-primary transition-colors" id="filter-wedding">Wedding</button>
+              <button onclick="filterCategory('sports')" class="filter-btn block w-full text-left text-sm py-2 px-3 rounded-xl font-medium hover:text-primary transition-colors" id="filter-sports">Sports</button>
+              <button onclick="filterCategory('sweaters')" class="filter-btn block w-full text-left text-sm py-2 px-3 rounded-xl font-medium hover:text-primary transition-colors" id="filter-sweaters">Sweaters</button>
+              <button onclick="filterCategory('occasions')" class="filter-btn block w-full text-left text-sm py-2 px-3 rounded-xl font-medium hover:text-primary transition-colors" id="filter-occasions">Occasions</button>
+            </div>
+          </div>
+          <div>
+            <h4 class="font-bold text-xs uppercase tracking-widest mb-4">Price Range (UGX)</h4>
+            <input type="range" min="0" max="1000000" value="1000000" step="10000" id="price-filter" oninput="filterByPrice(this.value)">
+            <div class="flex justify-between text-xs text-dark/50 mt-2">
+              <span>0</span>
+              <span id="price-label" class="font-bold" style="color: var(--primary);">1,000,000</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRODUCT GRID -->
+      <div class="flex-1">
+        <!-- Mobile filters -->
+        <div class="flex gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none lg:hidden">
+          <button onclick="filterCategory('all')" class="filter-btn shrink-0 text-xs font-bold border border-black/10 rounded-full px-4 py-2 whitespace-nowrap active" id="mob-filter-all">All</button>
+          <button onclick="filterCategory('women')" class="filter-btn shrink-0 text-xs font-bold border border-black/10 rounded-full px-4 py-2 whitespace-nowrap" id="mob-filter-women">Women</button>
+          <button onclick="filterCategory('men')" class="filter-btn shrink-0 text-xs font-bold border border-black/10 rounded-full px-4 py-2 whitespace-nowrap" id="mob-filter-men">Men</button>
+          <button onclick="filterCategory('children')" class="filter-btn shrink-0 text-xs font-bold border border-black/10 rounded-full px-4 py-2 whitespace-nowrap" id="mob-filter-children">Children</button>
+          <button onclick="filterCategory('wedding')" class="filter-btn shrink-0 text-xs font-bold border border-black/10 rounded-full px-4 py-2 whitespace-nowrap" id="mob-filter-wedding">Wedding</button>
+          <button onclick="filterCategory('sports')" class="filter-btn shrink-0 text-xs font-bold border border-black/10 rounded-full px-4 py-2 whitespace-nowrap" id="mob-filter-sports">Sports</button>
+          <button onclick="filterCategory('sweaters')" class="filter-btn shrink-0 text-xs font-bold border border-black/10 rounded-full px-4 py-2 whitespace-nowrap" id="mob-filter-sweaters">Sweaters</button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6" id="shop-grid"></div>
+        <div id="no-results" class="hidden text-center py-20">
+          <div class="text-6xl mb-4">🛍️</div>
+          <h3 class="font-display text-2xl font-bold mb-2">Nothing found</h3>
+          <p class="text-dark/50 text-sm">Try adjusting your filters</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     PRODUCT DETAIL PAGE
+============================ -->
+<div class="page" id="page-product">
+  <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+    <div class="flex items-center gap-3 mb-8 text-xs text-dark/40 font-medium">
+      <button onclick="navigate('home')" class="hover:text-primary transition-colors">Home</button>
+      <span>/</span>
+      <button onclick="navigate('shop')" class="hover:text-primary transition-colors">Shop</button>
+      <span>/</span>
+      <span id="product-breadcrumb" class="text-dark font-bold truncate max-w-[180px]">Product</span>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16" id="product-detail-content"></div>
+
+    <!-- FREQUENTLY BOUGHT TOGETHER -->
+    <div class="mt-20">
+      <h2 class="font-display text-3xl font-bold mb-8">Frequently Bought Together</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="fbt-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     WISHLIST PAGE
+============================ -->
+<div class="page" id="page-wishlist">
+  <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+    <h1 class="font-display text-4xl font-bold mb-10">My Wishlist</h1>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="wishlist-grid"></div>
+    <div id="wishlist-empty" class="hidden text-center py-20">
+      <div class="text-6xl mb-4">🤍</div>
+      <h3 class="font-display text-2xl font-bold mb-2">Your wishlist is empty</h3>
+      <p class="text-dark/50 text-sm mb-6">Save items you love to find them easily later.</p>
+      <button onclick="navigate('shop')" class="px-8 py-4 rounded-full font-bold text-sm text-white" style="background: var(--primary);">Start Shopping</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     CART SIDEBAR
+============================ -->
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="flex items-center justify-between p-6 border-b border-black/5 sticky top-0 bg-bg z-10">
+    <h2 class="font-display text-2xl font-bold">Your Cart</h2>
+    <button onclick="closeCart()" class="p-2 hover:bg-black/5 rounded-full">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="cart-items" class="p-6 space-y-4 flex-1"></div>
+  <div id="cart-empty" class="hidden flex-1 flex flex-col items-center justify-center py-20 text-center px-6">
+    <div class="text-5xl mb-4">🛒</div>
+    <h3 class="font-bold text-lg mb-2">Your cart is empty</h3>
+    <p class="text-sm text-dark/50 mb-6">Add some items to get started</p>
+    <button onclick="closeCart();navigate('shop')" class="px-6 py-3 rounded-full text-sm font-bold text-white" style="background: var(--primary);">Browse Shop</button>
+  </div>
+  <div id="cart-footer" class="sticky bottom-0 bg-bg border-t border-black/5 p-6 space-y-4">
+    <div class="flex justify-between font-bold text-lg">
+      <span>Subtotal</span>
+      <span id="cart-subtotal" style="color: var(--primary);">0 UGX</span>
+    </div>
+    <p class="text-xs text-dark/40">Delivery calculated at checkout. Free delivery over 200,000 UGX in Kampala.</p>
+    <button onclick="navigate('checkout');closeCart()" class="w-full py-4 rounded-2xl font-bold text-white text-sm transition-all" style="background: var(--primary);">Proceed to Checkout →</button>
+    <a href="https://wa.me/256700000000" target="_blank" class="w-full py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 border-2" style="border-color: #25D366; color: #25D366;">
+      <svg class="w-5 h-5 fill-[#25D366]" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Order via WhatsApp
+    </a>
+  </div>
+</div>
+
+<!-- ============================
+     CHECKOUT PAGE
+============================ -->
+<div class="page" id="page-checkout">
+  <div class="max-w-5xl mx-auto px-4 sm:px-8 py-10">
+    <div class="flex items-center gap-4 mb-10">
+      <span class="font-display text-2xl font-bold italic" style="color: var(--primary);">Vête</span>
+      <span class="text-dark/30">·</span>
+      <span class="font-bold text-sm">Secure Checkout</span>
+    </div>
+
+    <!-- Steps -->
+    <div class="flex items-center gap-2 mb-10">
+      <div class="step-dot bg-primary text-white text-xs font-bold w-8 h-8 rounded-full flex items-center justify-center" id="step-1-dot">1</div>
+      <div class="h-0.5 flex-1 bg-primary/30" id="step-1-line"></div>
+      <div class="step-dot bg-black/10 text-dark/40 text-xs font-bold w-8 h-8 rounded-full flex items-center justify-center" id="step-2-dot">2</div>
+      <div class="h-0.5 flex-1 bg-black/10" id="step-2-line"></div>
+      <div class="step-dot bg-black/10 text-dark/40 text-xs font-bold w-8 h-8 rounded-full flex items-center justify-center" id="step-3-dot">3</div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-10">
+      <!-- Forms -->
+      <div class="lg:col-span-3">
+        <!-- Step 1: Contact -->
+        <div id="checkout-step-1">
+          <h2 class="font-display text-2xl font-bold mb-6">Contact & Delivery</h2>
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-dark/60">First Name</label>
+                <input type="text" placeholder="Amara" class="w-full bg-white border border-black/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-primary transition-colors">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-dark/60">Last Name</label>
+                <input type="text" placeholder="Nakato" class="w-full bg-white border border-black/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-primary transition-colors">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-dark/60">Phone (MTN or Airtel)</label>
+              <input type="tel" placeholder="+256 700 000 000" class="w-full bg-white border border-black/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-primary transition-colors">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-dark/60">Delivery Area</label>
+              <select class="w-full bg-white border border-black/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-primary transition-colors cursor-pointer">
+                <option value="">Select area...</option>
+                <option>Kampala Central</option>
+                <option>Kololo</option>
+                <option>Nakasero</option>
+                <option>Ntinda</option>
+                <option>Kisaasi</option>
+                <option>Bugolobi</option>
+                <option>Makindye</option>
+                <option>Entebbe</option>
+                <option>Jinja</option>
+                <option>Other (call to confirm)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-dark/60">Delivery Address</label>
+              <textarea rows="3" placeholder="e.g. Plot 14, Luthuli Avenue, Bugolobi" class="w-full bg-white border border-black/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-primary transition-colors resize-none"></textarea>
+            </div>
+          </div>
+          <button onclick="nextStep(2)" class="mt-6 w-full py-4 rounded-2xl font-bold text-white text-sm" style="background: var(--primary);">Continue to Payment →</button>
+        </div>
+
+        <!-- Step 2: Payment -->
+        <div id="checkout-step-2" class="hidden">
+          <h2 class="font-display text-2xl font-bold mb-6">Payment Method</h2>
+          <div class="space-y-3">
+            <label class="flex items-center gap-4 bg-white border-2 border-primary rounded-2xl p-5 cursor-pointer">
+              <input type="radio" name="payment" value="mtn" checked class="accent-primary w-5 h-5">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-sm" style="background: #FFCC00; color: #000;">MTN</div>
+                <div>
+                  <p class="font-bold text-sm">MTN Mobile Money</p>
+                  <p class="text-xs text-dark/50">Instant • Available 24/7</p>
+                </div>
+              </div>
+            </label>
+            <label class="flex items-center gap-4 bg-white border border-black/10 rounded-2xl p-5 cursor-pointer">
+              <input type="radio" name="payment" value="airtel" class="accent-primary w-5 h-5">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-xs" style="background: #E20000;">Airtel</div>
+                <div>
+                  <p class="font-bold text-sm">Airtel Money</p>
+                  <p class="text-xs text-dark/50">Instant • Available 24/7</p>
+                </div>
+              </div>
+            </label>
+            <label class="flex items-center gap-4 bg-white border border-black/10 rounded-2xl p-5 cursor-pointer">
+              <input type="radio" name="payment" value="cash" class="accent-primary w-5 h-5">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-dark/70 text-xl" style="background: rgba(38,34,32,0.1);">💵</div>
+                <div>
+                  <p class="font-bold text-sm">Cash on Delivery</p>
+                  <p class="text-xs text-dark/50">Pay when your order arrives</p>
+                </div>
+              </div>
+            </label>
+            <label class="flex items-center gap-4 bg-white border border-black/10 rounded-2xl p-5 cursor-pointer">
+              <input type="radio" name="payment" value="whatsapp" class="accent-primary w-5 h-5">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: #25D366;">
+                  <svg class="w-6 h-6 fill-white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                </div>
+                <div>
+                  <p class="font-bold text-sm">WhatsApp Pay & Order</p>
+                  <p class="text-xs text-dark/50">Send order details to our agent</p>
+                </div>
+              </div>
+            </label>
+          </div>
+          <div class="flex gap-4 mt-6">
+            <button onclick="nextStep(1)" class="flex-1 py-4 rounded-2xl font-bold text-sm border-2 border-black/10">← Back</button>
+            <button onclick="nextStep(3)" class="flex-1 py-4 rounded-2xl font-bold text-white text-sm" style="background: var(--primary);">Review Order →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Review -->
+        <div id="checkout-step-3" class="hidden">
+          <h2 class="font-display text-2xl font-bold mb-6">Review & Confirm</h2>
+          <div id="order-review" class="bg-white rounded-3xl p-6 mb-6 space-y-4"></div>
+          <div class="flex gap-4">
+            <button onclick="nextStep(2)" class="flex-1 py-4 rounded-2xl font-bold text-sm border-2 border-black/10">← Back</button>
+            <button onclick="placeOrder()" class="flex-1 py-4 rounded-2xl font-bold text-white text-sm" style="background: var(--primary);">Place Order ✓</button>
+          </div>
+        </div>
+
+        <!-- Success State -->
+        <div id="checkout-success" class="hidden text-center py-12">
+          <div class="text-6xl mb-6">🎉</div>
+          <h2 class="font-display text-3xl font-bold mb-3">Order Confirmed!</h2>
+          <p class="text-dark/60 mb-2 text-sm">Your order has been placed successfully.</p>
+          <p class="text-dark/60 mb-8 text-sm">You'll receive a confirmation on WhatsApp shortly.</p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="navigate('home')" class="px-8 py-4 rounded-full font-bold text-sm text-white" style="background: var(--primary);">Continue Shopping</button>
+            <a href="https://wa.me/256700000000" class="px-8 py-4 rounded-full font-bold text-sm flex items-center gap-2 justify-center border-2" style="border-color: #25D366; color: #25D366;">Track on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-3xl p-6 sticky top-24">
+          <h3 class="font-bold mb-4">Order Summary</h3>
+          <div id="checkout-items" class="space-y-3 mb-4 max-h-60 overflow-y-auto scrollbar-none"></div>
+          <div class="border-t border-black/5 pt-4 space-y-2">
+            <div class="flex justify-between text-sm"><span class="text-dark/60">Subtotal</span><span id="co-subtotal" class="font-bold">0 UGX</span></div>
+            <div class="flex justify-between text-sm"><span class="text-dark/60">Delivery</span><span class="font-bold text-green-600">Free</span></div>
+            <div class="flex justify-between font-bold mt-2 pt-2 border-t border-black/5"><span>Total</span><span style="color: var(--primary);" id="co-total">0 UGX</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     QUICK VIEW MODAL
+============================ -->
+<div class="modal-overlay" id="quick-view-modal" onclick="closeModal(event)">
+  <div class="modal-box" id="quick-view-content"></div>
+</div>
+
+<!-- ============================
+     OVERLAY (cart backdrop)
+============================ -->
+<div id="overlay" onclick="closeCart()" class="fixed inset-0 bg-dark/40 z-50 hidden backdrop-blur-sm"></div>
+
+<!-- ============================
+     WHATSAPP FLOAT BUTTON
+============================ -->
+<a href="https://wa.me/256700000000" target="_blank" class="wa-float w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-transform hover:scale-110" style="background: #25D366; box-shadow: 0 8px 32px rgba(37,211,102,0.4);">
+  <svg class="w-7 h-7 fill-white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+</a>
+
+<!-- ============================
+     TOAST
+============================ -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✓</span>
+  <span id="toast-msg">Item added to cart</span>
+</div>
+
+<!-- ============================
+     MOBILE BOTTOM NAV
+============================ -->
+<div class="lg:hidden fixed bottom-4 left-4 right-4 z-50">
+  <div class="rounded-[2rem] border border-white/10 p-3 flex justify-around items-center shadow-2xl" style="background: rgba(38,34,32,0.9); backdrop-filter: blur(20px);">
+    <button onclick="navigate('home')" class="p-3 text-white/50 hover:text-primary transition-colors"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+    <button onclick="navigate('shop')" class="p-3 text-white/50 hover:text-primary transition-colors"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button onclick="openCart()" class="w-14 h-14 rounded-full flex items-center justify-center -mt-8 shadow-xl relative" style="background: var(--primary); box-shadow: 0 8px 24px rgba(161,92,56,0.4);">
+      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-width="2"/></svg>
+      <span id="mob-cart-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-white text-dark text-[10px] font-black rounded-full hidden items-center justify-center"></span>
+    </button>
+    <button onclick="navigate('wishlist')" class="p-3 text-white/50 hover:text-primary transition-colors"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" stroke-width="2"/></svg></button>
+    <button onclick="toggleMobileMenu()" class="p-3 text-white/50 hover:text-primary transition-colors"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-width="2"/></svg></button>
+  </div>
+</div>
+
+<!-- ============================
+     FOOTER
+============================ -->
+<footer id="main-footer" style="background: var(--dark); color: rgba(255,255,255,0.5);" class="py-20 px-4 mt-8">
+  <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+    <div class="md:col-span-2">
+      <h2 class="font-display text-3xl font-bold italic text-white mb-4">Vête</h2>
+      <p class="text-sm leading-relaxed mb-6 max-w-xs">Elevating fashion in Uganda since 2025. Modern, accessible, premium apparel for Kampala's finest.</p>
+      <div class="flex gap-3">
+        <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary transition-all text-white text-xs font-bold">IG</a>
+        <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary transition-all text-white text-xs font-bold">FB</a>
+        <a href="https://wa.me/256700000000" target="_blank" class="w-10 h-10 rounded-full flex items-center justify-center transition-all text-white text-xs font-bold" style="background: #25D366;">WA</a>
+        <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary transition-all text-white text-xs font-bold">TT</a>
+      </div>
+    </div>
+    <div>
+      <h5 class="text-white font-bold mb-5 text-xs uppercase tracking-widest">Collections</h5>
+      <ul class="space-y-3 text-xs">
+        <li><button onclick="filterCategory('women')" class="hover:text-primary transition-colors">Women's Wear</button></li>
+        <li><button onclick="filterCategory('men')" class="hover:text-primary transition-colors">Men's Style</button></li>
+        <li><button onclick="filterCategory('wedding')" class="hover:text-primary transition-colors">Wedding Gowns</button></li>
+        <li><button onclick="filterCategory('children')" class="hover:text-primary transition-colors">Kids Essentials</button></li>
+        <li><button onclick="filterCategory('sweaters')" class="hover:text-primary transition-colors">Sweaters & Knitwear</button></li>
+      </ul>
+    </div>
+    <div>
+      <h5 class="text-white font-bold mb-5 text-xs uppercase tracking-widest">Help</h5>
+      <ul class="space-y-3 text-xs">
+        <li><a href="#" class="hover:text-primary transition-colors">About Vête</a></li>
+        <li><a href="#" class="hover:text-primary transition-colors">Shipping to Kampala</a></li>
+        <li><a href="#" class="hover:text-primary transition-colors">Mobile Money FAQ</a></li>
+        <li><a href="https://wa.me/256700000000" class="hover:text-primary transition-colors">Contact Us</a></li>
+        <li><a href="#" class="hover:text-primary transition-colors">Return Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+    <p>© 2025 Vête Uganda. All rights reserved.</p>
+    <p>Made with ♥ in Kampala 🇺🇬</p>
+  </div>
+</footer>
+
+<script>
+// ============================
+// DATA: PRODUCTS
+// ============================
+const products = [
+  { id:1, name:'Gomesi Inspired Gown', category:'women', price:250000, rating:4.8, reviews:124, badge:'New', trending:false, new:true,
+    image:'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80'],
+    desc:'A modern take on the classic Ugandan gomesi, reimagined for the contemporary Kampala woman. Features elegant draping and a tailored silhouette perfect for both formal occasions and cultural events.',
+    sizes:['XS','S','M','L','XL','XXL'], colors:['#8B4513','#2C2C2C','#C3A6A0'] },
+  { id:2, name:'Brown Leather Loafers', category:'men', price:120000, rating:4.6, reviews:88, badge:'Trending', trending:true, new:false,
+    image:'https://images.unsplash.com/photo-1531310197839-ccf54634509e?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1531310197839-ccf54634509e?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80'],
+    desc:'Premium hand-stitched leather loafers. Comfort-padded insole, durable rubber outsole. The go-to shoe for Kampala professionals who refuse to compromise style for comfort.',
+    sizes:['39','40','41','42','43','44','45'], colors:['#8B4513','#1a1a1a'] },
+  { id:3, name:'Floral Occasion Dress', category:'women', price:85000, rating:4.5, reviews:56, badge:null, trending:true, new:true,
+    image:'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=800&q=80'],
+    desc:'A stunning floral-print occasion dress that transitions seamlessly from garden parties to evening galas. Lightweight chiffon fabric, perfect for Kampala\'s warm climate.',
+    sizes:['XS','S','M','L','XL'], colors:['#FF7F50','#4A90D9','#2C2C2C'] },
+  { id:4, name:'Classic Silk Tie', category:'men', price:25000, rating:4.3, reviews:41, badge:null, trending:false, new:true,
+    image:'https://images.unsplash.com/photo-1589756823851-41ae5743bbd4?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1589756823851-41ae5743bbd4?auto=format&fit=crop&w=800&q=80'],
+    desc:'Premium silk tie, perfect for board meetings and weddings alike. Available in multiple colors. Pairs beautifully with a crisp white shirt for Kampala\'s corporate scene.',
+    sizes:['One Size'], colors:['#8B0000','#2C2C2C','#1B3A6B'] },
+  { id:5, name:'Wedding Lace Gown', category:'wedding', price:680000, rating:4.9, reviews:34, badge:'Luxury', trending:true, new:true,
+    image:'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80'],
+    desc:'Exquisite lace wedding gown with intricate hand-embroidered details. Designed and crafted in Kampala by master tailors. A once-in-a-lifetime dress for your most important day.',
+    sizes:['XS','S','M','L','XL','Custom'], colors:['#FFFFFF','#FFF8DC'] },
+  { id:6, name:'Kids Ankara Outfit', category:'children', price:45000, rating:4.7, reviews:92, badge:'Popular', trending:false, new:true,
+    image:'https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=800&q=80'],
+    desc:'Vibrant Ankara fabric outfit for children aged 2–12. Comfortable, breathable, and designed to handle Uganda\'s active little ones. Available in multiple print patterns.',
+    sizes:['2Y','4Y','6Y','8Y','10Y','12Y'], colors:['#FF6B35','#2C7873','#F7C948'] },
+  { id:7, name:'Men\'s Linen Suit', category:'men', price:380000, rating:4.8, reviews:67, badge:'Premium', trending:true, new:true,
+    image:'https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1594938298603-c8148c4b4de4?auto=format&fit=crop&w=800&q=80'],
+    desc:'A sharp linen two-piece suit cut for Kampala\'s tropical climate. Breathable, stylish, and versatile — from office boardrooms to rooftop event venues. Tailored in Uganda.',
+    sizes:['S','M','L','XL','XXL','XXXL'], colors:['#C4A882','#2C2C2C','#4A6741'] },
+  { id:8, name:'Sport Performance Tee', category:'sports', price:35000, rating:4.4, reviews:113, badge:null, trending:false, new:false,
+    image:'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=800&q=80'],
+    desc:'Moisture-wicking performance tee engineered for Uganda\'s climate. Whether you\'re at Kololo Independence Grounds or Lugogo Sports Complex, stay cool and move freely.',
+    sizes:['XS','S','M','L','XL','XXL'], colors:['#2C2C2C','#A15C38','#FFFFFF'] },
+  { id:9, name:'Cashmere Blend Sweater', category:'sweaters', price:155000, rating:4.6, reviews:48, badge:'Cozy', trending:false, new:true,
+    image:'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80'],
+    desc:'Ultra-soft cashmere-blend sweater, perfect for Kampala\'s cool evenings. Relaxed fit, ribbed cuffs and hem. Pairs effortlessly with both casual and smart-casual looks.',
+    sizes:['XS','S','M','L','XL'], colors:['#C3A6A0','#8B4513','#2C2C2C','#F7F1F0'] },
+  { id:10, name:'Occasions Kaftan Dress', category:'occasions', price:110000, rating:4.7, reviews:76, badge:'Trending', trending:true, new:false,
+    image:'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80'],
+    desc:'Elegant kaftan dress for weddings, introduction ceremonies, and formal occasions. Rich African-print fabric with a flattering A-line silhouette. A Kampala staple for celebrations.',
+    sizes:['S','M','L','XL','XXL'], colors:['#8B4513','#2C7873','#4A90D9'] },
+  { id:11, name:'Girls\' Party Dress', category:'children', price:55000, rating:4.5, reviews:39, badge:'New', trending:false, new:true,
+    image:'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=800&q=80'],
+    desc:'Adorable party dress for girls aged 3–10. Tulle skirt overlay with a comfortable cotton bodice. Perfect for birthdays, church events, and celebrations in Kampala.',
+    sizes:['3Y','4Y','5Y','6Y','7Y','8Y','9Y','10Y'], colors:['#FFB6C1','#9B59B6','#FFFFFF'] },
+  { id:12, name:'Men\'s Ankara Shirt', category:'men', price:65000, rating:4.4, reviews:55, badge:null, trending:true, new:false,
+    image:'https://images.unsplash.com/photo-1594938298603-c8148c4b4de4?auto=format&fit=crop&w=600&q=80',
+    images:['https://images.unsplash.com/photo-1594938298603-c8148c4b4de4?auto=format&fit=crop&w=800&q=80'],
+    desc:'Bold Ankara print short-sleeve shirt for the modern African man. Relaxed fit, premium cotton fabric. Stand out at any occasion — from casual Fridays to rooftop parties.',
+    sizes:['S','M','L','XL','XXL'], colors:['#FF6B35','#2C7873','#8B4513'] },
+];
+
+// ============================
+// STATE
+// ============================
+let cart = [];
+let wishlist = [];
+let currentPage = 'home';
+let currentFilter = 'all';
+let maxPrice = 1000000;
+let currentProductId = null;
+let heroSlideIndex = 0;
+let heroInterval;
+
+// ============================
+// NAVIGATION
+// ============================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  currentPage = page;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if(page === 'shop') renderShop();
+  if(page === 'wishlist') renderWishlist();
+  if(page === 'checkout') renderCheckout();
+  setupReveal();
+}
+
+function filterCategory(cat) {
+  currentFilter = cat;
+  navigate('shop');
+  // Update filter buttons
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  const btns = document.querySelectorAll('[id$="filter-' + cat + '"], [id^="filter-' + cat + '"]');
+  btns.forEach(b => b.classList.add('active'));
+  const allBtns = document.querySelectorAll('[id$="filter-all"]');
+  if(cat === 'all') allBtns.forEach(b => b.classList.add('active'));
+  renderShop();
+}
+
+// ============================
+// HERO SLIDER
+// ============================
+function goToSlide(n) {
+  document.querySelectorAll('.hero-slide, .slide').forEach((s,i) => {
+    s.classList.remove('active');
+    const dot = document.getElementById('dot-' + i);
+    if(dot) { dot.style.background = 'rgba(255,255,255,0.4)'; dot.style.width = '8px'; }
+  });
+  const slides = document.querySelectorAll('#hero-slider .slide');
+  if(slides[n]) slides[n].classList.add('active');
+  heroSlideIndex = n;
+  const dot = document.getElementById('dot-' + n);
+  if(dot) { dot.style.background = 'white'; dot.style.width = '24px'; }
+}
+
+function startSlider() {
+  clearInterval(heroInterval);
+  const slides = document.querySelectorAll('#hero-slider .slide');
+  if(!slides.length) return;
+  heroInterval = setInterval(() => {
+    heroSlideIndex = (heroSlideIndex + 1) % slides.length;
+    goToSlide(heroSlideIndex);
+  }, 4500);
+  goToSlide(0);
+}
+
+// ============================
+// RENDER PRODUCT CARD
+// ============================
+function createProductCard(product, small=false) {
+  const inWishlist = wishlist.includes(product.id);
+  const badgeHtml = product.badge ? `<span class="absolute top-3 left-3 text-white text-[9px] font-black uppercase px-3 py-1.5 rounded-full" style="background: var(--primary);">${product.badge}</span>` : '';
+  return `
+    <div class="product-card group cursor-pointer" onclick="openProduct(${product.id})">
+      <div class="relative overflow-hidden rounded-2xl mb-3" style="aspect-ratio: 4/5;">
+        <img src="${product.image}" class="w-full h-full object-cover" alt="${product.name}" loading="lazy">
+        ${badgeHtml}
+        <button onclick="event.stopPropagation();toggleWishlist(${product.id})" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/80 backdrop-blur flex items-center justify-center transition-all hover:bg-white shadow-sm" id="wish-btn-${product.id}">
+          <svg class="w-4 h-4 transition-colors" fill="${inWishlist ? '#A15C38' : 'none'}" stroke="${inWishlist ? '#A15C38' : 'currentColor'}" viewBox="0 0 24 24" id="wish-icon-${product.id}"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        </button>
+        <div class="quick-view-btn absolute inset-x-3 bottom-3">
+          <button onclick="event.stopPropagation();openQuickView(${product.id})" class="w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-white/90 backdrop-blur transition-colors hover:bg-white shadow-sm">Quick View</button>
+        </div>
+      </div>
+      <div>
+        <h3 class="font-semibold text-xs mb-1 group-hover:text-primary transition-colors line-clamp-1">${product.name}</h3>
+        <div class="flex items-center justify-between">
+          <p class="font-black text-sm" style="color: var(--primary);">${formatPrice(product.price)}</p>
+          <div class="stars text-xs" style="font-size:10px;">★★★★${product.rating >= 4.5 ? '★' : '☆'}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============================
+// RENDER GRIDS
+// ============================
+function renderHomeGrids() {
+  const newEl = document.getElementById('new-arrivals-grid');
+  const trendEl = document.getElementById('trending-grid');
+  if(newEl) newEl.innerHTML = products.filter(p => p.new).slice(0,4).map(p => createProductCard(p)).join('');
+  if(trendEl) trendEl.innerHTML = products.filter(p => p.trending).slice(0,4).map(p => createProductCard(p)).join('');
+}
+
+function renderShop() {
+  let filtered = currentFilter === 'all' || currentFilter === 'trending'
+    ? (currentFilter === 'trending' ? products.filter(p => p.trending) : products)
+    : products.filter(p => p.category === currentFilter);
+
+  filtered = filtered.filter(p => p.price <= maxPrice);
+
+  const sortVal = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'default';
+  if(sortVal === 'price-asc') filtered.sort((a,b) => a.price - b.price);
+  else if(sortVal === 'price-desc') filtered.sort((a,b) => b.price - a.price);
+  else if(sortVal === 'newest') filtered.sort((a,b) => b.id - a.id);
+
+  const grid = document.getElementById('shop-grid');
+  const noRes = document.getElementById('no-results');
+  const titleEl = document.getElementById('shop-title');
+  const countEl = document.getElementById('shop-count');
+  const breadEl = document.getElementById('shop-breadcrumb');
+
+  const catLabel = currentFilter === 'all' ? 'All Products' : (currentFilter.charAt(0).toUpperCase() + currentFilter.slice(1));
+  if(titleEl) titleEl.textContent = catLabel;
+  if(countEl) countEl.textContent = `${filtered.length} item${filtered.length !== 1 ? 's' : ''} found`;
+  if(breadEl) breadEl.textContent = catLabel;
+
+  if(filtered.length === 0) {
+    grid.innerHTML = '';
+    noRes.classList.remove('hidden');
+  } else {
+    noRes.classList.add('hidden');
+    grid.innerHTML = filtered.map(p => createProductCard(p)).join('');
+  }
+}
+
+function sortProducts(val) { renderShop(); }
+
+function filterByPrice(val) {
+  maxPrice = parseInt(val);
+  const label = document.getElementById('price-label');
+  if(label) label.textContent = parseInt(val).toLocaleString('en-UG');
+  renderShop();
+}
+
+function handleSearch(val) {
+  if(!val) { renderShop(); return; }
+  const q = val.toLowerCase();
+  const filtered = products.filter(p => p.name.toLowerCase().includes(q) || p.category.includes(q));
+  const grid = document.getElementById('shop-grid');
+  if(grid) {
+    navigate('shop');
+    grid.innerHTML = filtered.map(p => createProductCard(p)).join('');
+    const countEl = document.getElementById('shop-count');
+    if(countEl) countEl.textContent = `${filtered.length} results for "${val}"`;
+  }
+}
+
+// ============================
+// PRODUCT DETAIL
+// ============================
+function openProduct(id) {
+  currentProductId = id;
+  navigate('product');
+  const p = products.find(x => x.id === id);
+  if(!p) return;
+  document.getElementById('product-breadcrumb').textContent = p.name;
+
+  const inWishlist = wishlist.includes(id);
+  let activeImg = 0;
+
+  const content = document.getElementById('product-detail-content');
+  content.innerHTML = `
+    <div>
+      <div class="rounded-3xl overflow-hidden mb-4 sticky top-24" style="aspect-ratio: 4/5;">
+        <img id="main-product-img" src="${p.images[0]}" class="w-full h-full object-cover transition-all duration-500" alt="${p.name}">
+      </div>
+      ${p.images.length > 1 ? `<div class="flex gap-3 mt-3">
+        ${p.images.map((img,i) => `<button onclick="setMainImage('${img}',this)" class="w-20 h-20 rounded-xl overflow-hidden border-2 ${i===0?'border-primary':'border-transparent'} transition-all">
+          <img src="${img}" class="w-full h-full object-cover" loading="lazy"></button>`).join('')}
+      </div>` : ''}
+    </div>
+    <div class="flex flex-col">
+      ${p.badge ? `<span class="self-start text-white text-[10px] font-black uppercase px-3 py-1.5 rounded-full mb-4" style="background: var(--primary);">${p.badge}</span>` : ''}
+      <h1 class="font-display text-4xl font-bold mb-3">${p.name}</h1>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="stars">★★★★${p.rating >= 4.5 ? '★' : '☆'}</div>
+        <span class="text-sm text-dark/50">${p.rating} (${p.reviews} reviews)</span>
+      </div>
+      <p class="text-3xl font-black mb-6" style="color: var(--primary);">${formatPrice(p.price)}</p>
+      <p class="text-sm text-dark/60 leading-relaxed mb-8">${p.desc}</p>
+
+      ${p.colors.length > 0 ? `
+      <div class="mb-6">
+        <p class="font-bold text-xs uppercase tracking-widest mb-3">Color</p>
+        <div class="flex gap-3">
+          ${p.colors.map((c,i) => `<button onclick="selectColor(this)" class="color-swatch ${i===0?'selected':''}" style="background: ${c}; ${c === '#FFFFFF' ? 'border: 1.5px solid #ddd;' : ''}"></button>`).join('')}
+        </div>
+      </div>` : ''}
+
+      <div class="mb-8">
+        <p class="font-bold text-xs uppercase tracking-widest mb-3">Size</p>
+        <div class="flex flex-wrap gap-2">
+          ${p.sizes.map((s,i) => `<button onclick="selectSize(this)" class="size-btn ${i===0?'selected':''}">${s}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 mb-6">
+        <div class="flex items-center gap-3 bg-white rounded-2xl p-1">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span id="product-qty" class="w-10 text-center font-bold text-sm">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 mb-6">
+        <button onclick="addToCartFromDetail(${p.id})" class="flex-1 py-4 rounded-2xl font-bold text-white text-sm transition-all hover:-translate-y-0.5" style="background: var(--primary);">Add to Cart</button>
+        <button onclick="toggleWishlist(${p.id})" id="detail-wish-btn" class="py-4 px-6 rounded-2xl font-bold text-sm border-2 transition-all" style="border-color: var(--primary); color: var(--primary);">
+          ${inWishlist ? '♥ Saved' : '♡ Save'}
+        </button>
+      </div>
+
+      <a href="https://wa.me/256700000000?text=Hi! I'm interested in ${encodeURIComponent(p.name)} (${formatPrice(p.price)}). Is it available?" target="_blank"
+        class="flex items-center justify-center gap-3 py-4 rounded-2xl font-bold text-sm mb-6 transition-all hover:-translate-y-0.5" style="background: #25D366; color: white; box-shadow: 0 8px 24px rgba(37,211,102,0.3);">
+        <svg class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Order via WhatsApp
+      </a>
+
+      <div class="bg-white rounded-2xl p-5 space-y-3 text-sm">
+        <div class="flex items-center gap-3"><span class="text-green-500">✓</span><span>Free delivery in Kampala on this item</span></div>
+        <div class="flex items-center gap-3"><span class="text-green-500">✓</span><span>MTN & Airtel Mobile Money accepted</span></div>
+        <div class="flex items-center gap-3"><span class="text-green-500">✓</span><span>7-day returns on unworn items</span></div>
+      </div>
+    </div>`;
+
+  // FBT
+  const fbt = products.filter(x => x.id !== id && (x.category === p.category || x.trending)).slice(0,4);
+  document.getElementById('fbt-grid').innerHTML = fbt.map(fp => createProductCard(fp)).join('');
+}
+
+let selectedSize = null;
+let productQty = 1;
+
+function selectSize(btn) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedSize = btn.textContent;
+}
+function selectColor(btn) {
+  document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function changeQty(delta) {
+  productQty = Math.max(1, productQty + delta);
+  const el = document.getElementById('product-qty');
+  if(el) el.textContent = productQty;
+}
+function setMainImage(src, btn) {
+  document.getElementById('main-product-img').src = src;
+  document.querySelectorAll('[onclick^="setMainImage"]').forEach(b => b.style.borderColor = 'transparent');
+  btn.style.borderColor = '#A15C38';
+}
+function addToCartFromDetail(id) {
+  const szBtn = document.querySelector('.size-btn.selected');
+  const size = szBtn ? szBtn.textContent : 'M';
+  addToCart(id, size, productQty);
+}
+
+// ============================
+// QUICK VIEW MODAL
+// ============================
+function openQuickView(id) {
+  const p = products.find(x => x.id === id);
+  if(!p) return;
+  const modal = document.getElementById('quick-view-modal');
+  document.getElementById('quick-view-content').innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-0">
+      <div class="aspect-square rounded-l-[2rem] overflow-hidden hidden md:block">
+        <img src="${p.images[0]}" class="w-full h-full object-cover" alt="${p.name}">
+      </div>
+      <div class="p-8 flex flex-col">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest mb-1 text-dark/40">${p.category}</p>
+            <h2 class="font-display text-2xl font-bold">${p.name}</h2>
+          </div>
+          <button onclick="closeModal(null,true)" class="p-2 hover:bg-black/5 rounded-full shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="flex items-center gap-3 mb-3"><div class="stars">★★★★${p.rating >= 4.5 ? '★' : '☆'}</div><span class="text-xs text-dark/50">${p.reviews} reviews</span></div>
+        <p class="text-2xl font-black mb-4" style="color: var(--primary);">${formatPrice(p.price)}</p>
+        <p class="text-sm text-dark/60 leading-relaxed mb-6 flex-1">${p.desc.substring(0,180)}...</p>
+        <div class="mb-5">
+          <p class="font-bold text-xs uppercase tracking-widest mb-2">Size</p>
+          <div class="flex flex-wrap gap-2">
+            ${p.sizes.slice(0,6).map((s,i) => `<button onclick="selectSize(this)" class="size-btn ${i===0?'selected':''}">${s}</button>`).join('')}
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="addToCart(${p.id});closeModal(null,true)" class="flex-1 py-3 rounded-2xl font-bold text-white text-sm" style="background: var(--primary);">Add to Cart</button>
+          <button onclick="closeModal(null,true);openProduct(${p.id})" class="px-4 py-3 rounded-2xl font-bold text-sm border-2 border-black/10">View Details</button>
+        </div>
+        <a href="https://wa.me/256700000000?text=Hi! I want to order: ${encodeURIComponent(p.name)}" target="_blank" class="mt-3 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm" style="background: #25D366; color: white;">
+          <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          WhatsApp to Order
+        </a>
+      </div>
+    </div>`;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(event, force=false) {
+  if(force || (event && event.target.id === 'quick-view-modal')) {
+    document.getElementById('quick-view-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+// ============================
+// CART
+// ============================
+function addToCart(id, size='M', qty=1) {
+  const p = products.find(x => x.id === id);
+  if(!p) return;
+  const existing = cart.find(c => c.id === id && c.size === size);
+  if(existing) { existing.qty += qty; }
+  else { cart.push({ ...p, size, qty }); }
+  updateCartUI();
+  showToast('✓', `${p.name} added to cart`);
+}
+
+function removeFromCart(id, size) {
+  cart = cart.filter(c => !(c.id === id && c.size === size));
+  updateCartUI();
+  renderCartItems();
+}
+
+function updateCartQty(id, size, delta) {
+  const item = cart.find(c => c.id === id && c.size === size);
+  if(!item) return;
+  item.qty = Math.max(1, item.qty + delta);
+  updateCartUI();
+  renderCartItems();
+}
+
+function updateCartUI() {
+  const count = cart.reduce((s,c) => s + c.qty, 0);
+  const total = cart.reduce((s,c) => s + c.price * c.qty, 0);
+
+  ['cart-badge','mob-cart-badge'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) {
+      el.textContent = count;
+      el.style.display = count > 0 ? 'flex' : 'none';
+      if(count > 0) { el.classList.add('badge-bounce'); setTimeout(() => el.classList.remove('badge-bounce'),300); }
+    }
+  });
+
+  const subtotalEl = document.getElementById('cart-subtotal');
+  if(subtotalEl) subtotalEl.textContent = formatPrice(total);
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cart-items');
+  const empty = document.getElementById('cart-empty');
+  const footer = document.getElementById('cart-footer');
+  if(!container) return;
+
+  if(cart.length === 0) {
+    container.innerHTML = '';
+    empty.classList.remove('hidden');
+    footer.style.display = 'none';
+  } else {
+    empty.classList.add('hidden');
+    footer.style.display = 'block';
+    container.innerHTML = cart.map(item => `
+      <div class="flex gap-4 bg-white rounded-2xl p-4">
+        <img src="${item.image}" class="w-20 h-24 object-cover rounded-xl shrink-0" alt="${item.name}">
+        <div class="flex-1 min-w-0">
+          <h4 class="font-bold text-sm mb-1 truncate">${item.name}</h4>
+          <p class="text-xs text-dark/50 mb-2">Size: ${item.size}</p>
+          <p class="font-black text-sm" style="color: var(--primary);">${formatPrice(item.price)}</p>
+          <div class="flex items-center justify-between mt-3">
+            <div class="flex items-center gap-2">
+              <button onclick="updateCartQty(${item.id},'${item.size}',-1)" class="qty-btn" style="width:28px;height:28px;font-size:14px;">−</button>
+              <span class="text-sm font-bold w-6 text-center">${item.qty}</span>
+              <button onclick="updateCartQty(${item.id},'${item.size}',1)" class="qty-btn" style="width:28px;height:28px;font-size:14px;">+</button>
+            </div>
+            <button onclick="removeFromCart(${item.id},'${item.size}')" class="text-dark/30 hover:text-red-500 transition-colors text-xs">Remove</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function openCart() {
+  document.getElementById('cart-sidebar').classList.add('open');
+  document.getElementById('overlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  renderCartItems();
+}
+function closeCart() {
+  document.getElementById('cart-sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// ============================
+// WISHLIST
+// ============================
+function toggleWishlist(id) {
+  const idx = wishlist.indexOf(id);
+  if(idx >= 0) {
+    wishlist.splice(idx, 1);
+    showToast('♡', 'Removed from wishlist');
+  } else {
+    wishlist.push(id);
+    showToast('♥', 'Saved to wishlist');
+  }
+  updateWishlistUI();
+  // Update icons
+  const icon = document.getElementById('wish-icon-' + id);
+  if(icon) {
+    icon.setAttribute('fill', wishlist.includes(id) ? '#A15C38' : 'none');
+    icon.setAttribute('stroke', wishlist.includes(id) ? '#A15C38' : 'currentColor');
+  }
+}
+
+function updateWishlistUI() {
+  const badge = document.getElementById('wishlist-badge');
+  if(badge) {
+    badge.textContent = wishlist.length;
+    badge.style.display = wishlist.length > 0 ? 'flex' : 'none';
+  }
+}
+
+function renderWishlist() {
+  const grid = document.getElementById('wishlist-grid');
+  const empty = document.getElementById('wishlist-empty');
+  if(!grid) return;
+  if(wishlist.length === 0) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+  } else {
+    empty.classList.add('hidden');
+    const items = products.filter(p => wishlist.includes(p.id));
+    grid.innerHTML = items.map(p => createProductCard(p)).join('');
+  }
+}
+
+// ============================
+// CHECKOUT
+// ============================
+let currentCheckoutStep = 1;
+
+function renderCheckout() {
+  currentCheckoutStep = 1;
+  showCheckoutStep(1);
+  const itemsEl = document.getElementById('checkout-items');
+  const subtotalEl = document.getElementById('co-subtotal');
+  const totalEl = document.getElementById('co-total');
+  if(!itemsEl) return;
+  const total = cart.reduce((s,c) => s + c.price*c.qty, 0);
+  itemsEl.innerHTML = cart.map(c => `
+    <div class="flex gap-3 items-center">
+      <img src="${c.image}" class="w-12 h-14 object-cover rounded-xl shrink-0">
+      <div class="flex-1 min-w-0">
+        <p class="text-xs font-bold truncate">${c.name}</p>
+        <p class="text-xs text-dark/50">Size: ${c.size} × ${c.qty}</p>
+      </div>
+      <p class="text-xs font-black shrink-0" style="color: var(--primary);">${formatPrice(c.price*c.qty)}</p>
+    </div>`).join('') || '<p class="text-xs text-dark/50">No items in cart</p>';
+  if(subtotalEl) subtotalEl.textContent = formatPrice(total);
+  if(totalEl) totalEl.textContent = formatPrice(total);
+}
+
+function showCheckoutStep(step) {
+  for(let i=1;i<=3;i++) {
+    const el = document.getElementById('checkout-step-' + i);
+    if(el) el.classList.toggle('hidden', i !== step);
+    const dot = document.getElementById('step-' + i + '-dot');
+    const line = document.getElementById('step-' + i + '-line');
+    if(dot) {
+      if(i < step) { dot.style.background = '#A15C38'; dot.style.color = 'white'; }
+      else if(i === step) { dot.style.background = '#A15C38'; dot.style.color = 'white'; }
+      else { dot.style.background = 'rgba(38,34,32,0.1)'; dot.style.color = 'rgba(38,34,32,0.3)'; }
+    }
+    if(line) { line.style.background = i < step ? '#A15C38' : 'rgba(38,34,32,0.1)'; }
+  }
+  currentCheckoutStep = step;
+
+  if(step === 3) {
+    const reviewEl = document.getElementById('order-review');
+    const total = cart.reduce((s,c) => s + c.price*c.qty, 0);
+    if(reviewEl) reviewEl.innerHTML = `
+      ${cart.map(c => `<div class="flex justify-between text-sm"><span>${c.name} (${c.size}) ×${c.qty}</span><span class="font-bold">${formatPrice(c.price*c.qty)}</span></div>`).join('')}
+      <div class="border-t border-black/5 pt-3 flex justify-between font-black"><span>Total</span><span style="color: var(--primary);">${formatPrice(total)}</span></div>`;
+  }
+}
+
+function nextStep(step) {
+  if(step > 3) return;
+  showCheckoutStep(step);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function placeOrder() {
+  document.getElementById('checkout-step-3').classList.add('hidden');
+  document.getElementById('checkout-success').classList.remove('hidden');
+  cart = [];
+  updateCartUI();
+  showToast('🎉', 'Order placed successfully!');
+}
+
+// ============================
+// UTILITY
+// ============================
+function formatPrice(n) {
+  return n.toLocaleString('en-UG') + ' UGX';
+}
+
+function showToast(icon, msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+  document.body.style.overflow = document.getElementById('mobile-menu').classList.contains('open') ? 'hidden' : '';
+}
+
+function setupReveal() {
+  setTimeout(() => {
+    document.querySelectorAll('.reveal').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if(rect.top < window.innerHeight - 60) el.classList.add('visible');
+    });
+  }, 100);
+}
+
+window.addEventListener('scroll', () => {
+  document.querySelectorAll('.reveal').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if(rect.top < window.innerHeight - 60) el.classList.add('visible');
+  });
+});
+
+// ============================
+// INIT
+// ============================
+document.addEventListener('DOMContentLoaded', () => {
+  renderHomeGrids();
+  startSlider();
+  setupReveal();
+  // Initial dot styling
+  goToSlide(0);
+});
+</script>
+</body>
+</html>
